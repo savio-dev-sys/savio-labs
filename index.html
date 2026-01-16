@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sávio Labs</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    /* Configuração para garantir que o rodapé fique no final */
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background-color: #0a0a0a;
+      color: #00ff41;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #portal {
+      flex: 1; /* Faz o conteúdo ocupar o espaço disponível */
+      width: 90%;
+      max-width: 800px;
+      margin: 0 auto;
+      padding-top: 5vh;
+      padding-bottom: 50px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 8vw, 2.5rem); /* Tamanho responsivo */
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      text-shadow: 0 0 15px #00ff41;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: clamp(0.7rem, 3vw, 0.9rem);
+      margin-bottom: 40px;
+      opacity: 0.8;
+      border-right: 2px solid #00ff41;
+      white-space: nowrap;
+      overflow: hidden;
+      display: inline-block;
+      max-width: 100%;
+      animation: typing 3s steps(30), blink 0.5s step-end infinite;
+    }
+
+    .grid-tools {
+      display: grid;
+      /* Ajustado para caber 2 itens em telas pequenas (min 140px) */
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .card {
+      border: 2px solid #00ff41;
+      padding: clamp(20px, 5vh, 40px) 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(0, 255, 65, 0.02);
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 0 5px #00ff41;
+      font-size: 0.85rem;
+    }
+
+    .card:hover {
+      background: #00ff41;
+      color: #0a0a0a;
+      box-shadow: 0 0 30px #00ff41;
+      transform: scale(1.05);
+    }
+
+    .card.locked {
+      border-color: #444;
+      color: #444;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .card.locked:hover {
+      background: transparent;
+      color: #444;
+      transform: none;
+    }
+
+    .workspace {
+      display: none;
+      width: 100%;
+      margin-top: 20px;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .btn-voltar {
+      background: transparent;
+      color: #666;
+      border: 1px solid #666;
+      padding: 8px 15px;
+      cursor: pointer;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+
+    .btn-voltar:hover {
+      color: #00ff41;
+      border-color: #00ff41;
+    }
+
+    /* --- LÓGICA DO QR CODE --- */
+    #qr-input-file {
+      display: none;
+    }
+
+    .custom-button {
+      background-color: transparent;
+      color: #00ff41;
+      padding: 15px 25px;
+      border: 2px solid #00ff41;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 8px #00ff41;
+      display: inline-block;
+      font-size: 0.9rem;
+    }
+
+    .custom-button:hover {
+      background-color: #00ff41;
+      color: #0a0a0a;
+      box-shadow: 0 0 25px #00ff41;
+    }
+
+    #result {
+      display: none;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 4px;
+      background: #000;
+      border: 1px solid #00ff41;
+      width: 100%;
+      max-width: 500px;
+      box-sizing: border-box;
+      word-break: break-all;
+      text-align: left;
+      box-shadow: inset 0 0 10px rgba(0, 255, 65, 0.2);
+      white-space: pre-wrap; 
+      font-size: 0.9rem;
+    }
+
+    /* --- RODAPÉ --- */
+    footer {
+      background: rgba(10, 10, 10, 0.95);
+      padding: 20px 10px;
+      font-size: 0.8rem;
+      text-align: center;
+      border-top: 1px solid #333;
+    }
+
+    .donate-text {
+      color: #ffca28;
+      font-weight: bold;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 5px;
+      word-break: break-all;
+    }
+
+    .author-text {
+      display: block;
+      font-size: 0.7rem;
+      opacity: 0.5;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes typing { from { width: 0 } to { width: 100% } }
+    @keyframes blink { from, to { border-color: transparent } 50% { border-color: #00ff41 } }
+
+    /* Ajuste para telas muito pequenas */
+    @media (max-width: 350px) {
+      .grid-tools {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="portal">
+    
+    <div id="menu-principal">
+      <h1>Sávio Labs_</h1>
+      <p class="subtitle">SELECIONE O MÓDULO DE ACESSO</p>
+      
+      <div class="grid-tools">
+        <div class="card" onclick="abrirAba('aba-qr')">> LerQRCode_</div>
+        <div class="card locked">BINÁRIO</div>
+        <div class="card locked">HEXADECIMAL</div>
+      </div>
+    </div>
+
+    <div id="aba-qr" class="workspace">
+      <button class="btn-voltar" onclick="voltarMenu()">< VOLTAR_AO_INICIO</button>
+      <h2>> LerQRCode_</h2>
+
+      <label for="qr-input-file" class="custom-button">
+        Selecionar Imagem
+      </label>
+      
+      <input type="file" id="qr-input-file" accept="image/*">
+
+      <div id="result"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span class="donate-text">APOIAR PROJETO (PIX): saviobarros1208@gmail.com</span>
+    <span class="author-text">Sávio Labs &copy; Criado por: Sávio Barros</span>
+  </footer>
+
+  <script>
+    function abrirAba(id) {
+      document.getElementById('menu-principal').style.display = 'none';
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function voltarMenu() {
+      const abas = document.querySelectorAll('.workspace');
+      abas.forEach(aba => aba.style.display = 'none');
+      document.getElementById('menu-principal').style.display = 'block';
+      
+      const resultDiv = document.getElementById('result');
+      resultDiv.style.display = 'none';
+      resultDiv.innerText = '';
+    }
+
+    const html5QrCode = new Html5Qrcode("result"); 
+    const fileInput = document.getElementById('qr-input-file');
+    const resultDiv = document.getElementById('result');
+
+    fileInput.addEventListener('change', e => {
+      if (e.target.files.length === 0) return;
+
+      const imageFile = e.target.files[0];
+      
+      resultDiv.style.display = "block";
+      resultDiv.innerText = ">> Analisando dados...";
+      resultDiv.style.borderColor = "#00ff41";
+      resultDiv.style.color = "#00ff41";
+
+      html5QrCode.scanFile(imageFile, true)
+        .then(decodedText => {
+          resultDiv.innerHTML = `<strong>>> DADOS_ENCONTRADOS:</strong><br>${decodedText}`;
+          resultDiv.style.borderColor = "#00ff41";
+        })
+        .catch(err => {
+          resultDiv.innerText = ">> ERRO: QR Code não detectado na imagem.";
+          resultDiv.style.borderColor = "#dc3545";
+          resultDiv.style.color = "#dc3545";
+        });
+    });
+  </script>
+
+</body>
+</html>
